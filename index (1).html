@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banana Batch · asset generator</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#161922; --panel2:#1c202b; --line:#2a2f3d; --text:#e8eaf0; --muted:#8c93a6;
+  --accent:#ffd23f; --accent-ink:#201a00; --ok:#3ecf8e; --err:#ff6b6b; --warn:#ffb454; --radius:12px;
+  --check1:#2a2f3d; --check2:#232733;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f4f5f8; --panel:#ffffff; --panel2:#f0f2f6; --line:#dde1ea; --text:#1b1e27; --muted:#667085;
+    --accent:#f5b800; --accent-ink:#201a00; --check1:#e6e9f0; --check2:#f7f8fb; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .logo{font-size:22px}
+header.top h1{font-size:16px;margin:0}
+header.top p{margin:0;color:var(--muted);font-size:12.5px}
+.layout{display:grid;grid-template-columns:440px 1fr;height:calc(100vh - 58px)}
+@media (max-width:900px){.layout{grid-template-columns:1fr;height:auto}}
+aside#panel{overflow:auto;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.steps{padding:6px 20px 12px;flex:1}
+.step{padding:16px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step h2 .n{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;display:grid;place-items:center}
+.step h2 small{color:var(--muted);font-weight:400;margin-left:auto}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical;min-height:74px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.auto{flex:none}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.hint a{color:var(--accent)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.persp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pcard{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 6px 8px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pcard svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;color:var(--muted)}
+.pcard b{font-size:12.5px}
+.pcard span{font-size:11px;color:var(--muted);line-height:1.25}
+.pcard[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.pcard[aria-pressed=true] svg{color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:var(--panel2);border:0;padding:7px 6px;cursor:pointer;border-right:1px solid var(--line);font-size:12.5px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--muted);cursor:pointer;font-size:12.5px}
+.drop.over{border-color:var(--accent);color:var(--text)}
+.refs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ref{position:relative;width:58px;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ref img{width:100%;height:100%;object-fit:cover}
+.ref button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;line-height:1;font-size:12px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px}
+.check input{margin-top:3px}
+.check small{display:block;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-top:12px}
+.parsed{font-size:12px;color:var(--muted);margin-top:6px}
+.parsed b{color:var(--text)}
+.bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 20px;box-shadow:0 -8px 20px #0003}
+.bar .sum{font-size:13px;margin-bottom:8px}
+.bar .sum b{color:var(--accent)}
+.bar .why{font-size:12px;color:var(--warn);margin-top:6px;min-height:16px}
+.bar .go{width:100%;padding:11px;font-size:15px}
+.bar .links{display:flex;justify-content:space-between;margin-top:6px}
+.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:0;font-size:12px;text-decoration:underline}
+
+section.results{overflow:auto;padding:0 22px 40px;position:relative}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line);display:none}
+.toolbar.show{display:block}
+.toolbar .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar .stat{flex:1;min-width:220px;font-size:13px}
+.progress{height:6px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.empty{max-width:520px;margin:12vh auto 0;text-align:center;color:var(--muted)}
+.empty .big{font-size:54px}
+.empty h2{color:var(--text);margin:8px 0}
+.empty ol{text-align:left;display:inline-block;margin:10px 0 0;padding-left:20px}
+.batch{margin-top:20px}
+.batch>h3{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.fig{position:relative;background:var(--panel2);display:grid;place-items:center;cursor:default}
+.fig.checker{background-image:linear-gradient(45deg,var(--check1) 25%,transparent 25%,transparent 75%,var(--check1) 75%),linear-gradient(45deg,var(--check1) 25%,var(--check2) 25%,var(--check2) 75%,var(--check1) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.fig img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.fig .msg{font-size:12.5px;color:var(--muted);padding:10px;text-align:center}
+.fig.running::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff14 50%,transparent 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.fig.err .msg{color:var(--err)}
+.meta{padding:8px 10px 4px}
+.meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{font-size:11.5px;color:var(--muted)}
+.acts{display:flex;gap:6px;padding:6px 10px 10px}
+.acts .btn{flex:1;padding:4px 6px;font-size:12px}
+.badge{position:absolute;top:6px;left:6px;font-size:10.5px;background:#000a;color:#fff;border-radius:999px;padding:2px 8px;z-index:1}
+.lb{position:fixed;inset:0;background:#000d;display:none;z-index:50;align-items:center;justify-content:center;padding:20px}
+.lb.show{display:flex}
+.lb .box{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;max-width:1200px;width:100%;max-height:92vh}
+@media (max-width:900px){.lb .box{grid-template-columns:1fr;overflow:auto}}
+.lb .imgwrap{display:grid;place-items:center;min-height:0;border-radius:12px;overflow:hidden}
+.lb .imgwrap img{max-width:100%;max-height:88vh;object-fit:contain}
+.lb .side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.lb textarea{min-height:200px;flex:1;font-size:12.5px}
+.lb .nav{position:fixed;top:50%;transform:translateY(-50%);background:#000a;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}
+.lb .prev{left:12px}.lb .next{right:12px}
+.lb .x{position:fixed;top:12px;right:16px;background:#000a;color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90vw;box-shadow:0 8px 30px #0006}
+.toast.show{display:block}
+.toast.err{border-color:var(--err)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">🍌</div>
+  <div>
+    <h1>Banana Batch</h1>
+    <p>Batch-generate consistent game &amp; app assets from a list of prompts, using your free Cloudflare worker (or OpenCode). No keys are stored in this page.</p>
+  </div>
+</header>
+
+<div class="layout">
+<aside id="panel">
+  <div class="steps">
+
+    <section class="step" id="s1">
+      <h2><span class="n">1</span> Connect <small id="keyState"></small></h2>
+      <div class="hint" id="cfStatus" style="margin:0 0 6px">Checking Cloudflare worker…</div>
+      <details id="cfSetup" class="adv" style="margin:0 0 10px">
+        <summary style="margin-top:0">Cloudflare worker settings</summary>
+        <label class="f" for="cfUrl">Worker URL</label>
+        <input id="cfUrl" type="text" placeholder="https://banana-batch-images.yourname.workers.dev" autocomplete="off" spellcheck="false">
+        <label class="f" for="cfKey">Worker API key</label>
+        <div class="row">
+          <input id="cfKey" type="password" placeholder="The API_KEY secret you set on the worker" autocomplete="off" spellcheck="false">
+          <button class="btn auto" id="cfSave" type="button">Save &amp; test</button>
+        </div>
+        <div class="hint">Saved only in <b>cloudflare.json</b> next to server.py on this PC. Never stored in the page. Setup steps: SETUP-CLOUDFLARE.md.</div>
+      </details>
+      <div class="hint" id="ocStatus" style="margin:0 0 4px">Checking OpenCode…</div>
+      <label class="f" for="model">Model</label>
+      <select id="model"></select>
+      <div class="hint" id="modelHint"></div>
+    </section>
+
+    <section class="step" id="s2">
+      <h2><span class="n">2</span> What do you need? <small>one asset per line</small></h2>
+      <textarea id="assets" rows="7" placeholder="wooden barrel&#10;iron sword: short sword with leather grip&#10;health potion: red liquid in a round glass flask&#10;treasure chest: open, full of gold coins"></textarea>
+      <div class="parsed" id="parsed"></div>
+      <div class="hint">Tip: write <b>name: description</b> to control the file name. Lines starting with # are ignored.</div>
+      <div class="row" style="margin-top:8px"><button class="btn sm auto" id="example" type="button">Try an example list</button><button class="btn sm auto" id="clearAssets" type="button">Clear</button></div>
+    </section>
+
+    <section class="step" id="s3">
+      <h2><span class="n">3</span> Camera angle <small>pick one or more</small></h2>
+      <div class="persp" id="persp"></div>
+      <input id="customPersp" type="text" placeholder="Describe your angle, e.g. 45° from front-left, slightly above" style="display:none;margin-top:8px">
+      <div class="hint">Each asset is generated once per angle you pick.</div>
+    </section>
+
+    <section class="step" id="s4">
+      <h2><span class="n">4</span> Look &amp; style</h2>
+      <div class="chips" id="stylePresets"></div>
+      <label class="f" for="style">Style description (edit freely)</label>
+      <textarea id="style" rows="3"></textarea>
+      <div id="refBox">
+      <label class="f">Style reference images <span style="opacity:.7">(optional, up to 4)</span></label>
+      <div class="drop" id="drop">Drop images here or click to browse<br><span style="font-size:11.5px">The model matches their look, not their subject.</span></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="refs" id="refs"></div>
+      </div>
+      <div class="hint" id="refNote" style="display:none">Reference images work with real image models only. SVG-art models can't take them.</div>
+      <label class="check"><input type="checkbox" id="consistent" checked><span>Keep the set consistent<small>Same lighting direction, palette and detail level across every image.</small></span></label>
+      <label class="f" for="extra">Extra notes for every image <span style="opacity:.7">(optional)</span></label>
+      <input id="extra" type="text" placeholder="e.g. medieval fantasy, worn and weathered, no characters">
+    </section>
+
+    <section class="step" id="s5">
+      <h2><span class="n">5</span> Output</h2>
+      <label class="f">Background</label>
+      <div class="seg" id="bg">
+        <button type="button" data-v="transparent">Transparent PNG</button>
+        <button type="button" data-v="white">White</button>
+        <button type="button" data-v="scene">Scene</button>
+      </div>
+      <div class="hint" id="bgHint"></div>
+      <div id="keyRow" style="margin-top:8px">
+        <label class="f">Background removal color</label>
+        <div class="seg" id="keycolor">
+          <button type="button" data-v="magenta">Magenta (default)</button>
+          <button type="button" data-v="green">Green</button>
+        </div>
+        <div class="hint">Use green if your assets contain pink or purple, magenta if they contain green foliage.</div>
+      </div>
+      <div class="grid2">
+        <div><label class="f" for="aspect">Shape</label>
+          <select id="aspect"></select></div>
+        <div><label class="f" for="size">Resolution</label>
+          <select id="size"></select></div>
+      </div>
+      <details class="adv"><summary>Advanced</summary>
+        <div class="grid2">
+          <div><label class="f" for="variants">Variations per image</label>
+            <select id="variants"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <div><label class="f" for="conc">Run in parallel</label>
+            <select id="conc"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div>
+        </div>
+        <label class="f" for="rpm">Max requests per minute</label>
+        <select id="rpm"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>10</option><option>30</option><option>60</option></select>
+        <div class="hint">The free Gemini tier allows about 5 per minute, so 4 is the safe default. Raise it only if you have billing. Rate-limited calls wait and retry automatically.</div>
+      </details>
+    </section>
+  </div>
+
+  <div class="bar">
+    <div class="sum" id="sum"></div>
+    <button class="btn primary go" id="go" type="button">Generate</button>
+    <div class="why" id="why"></div>
+    <div class="links"><button class="linkbtn" id="previewPrompts" type="button">Preview prompts</button><span class="hint" style="margin:0"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to generate</span></div>
+  </div>
+</aside>
+
+<section class="results" id="results">
+  <div class="toolbar" id="toolbar">
+    <div class="line">
+      <div class="stat" id="stat" aria-live="polite"></div>
+      <button class="btn sm" id="cancel" type="button">Stop</button>
+      <button class="btn sm" id="retryFailed" type="button">Retry failed</button>
+      <button class="btn sm primary" id="zip" type="button">Download all (.zip)</button>
+      <button class="btn sm" id="clear" type="button">Clear</button>
+    </div>
+    <div class="progress"><i id="pbar"></i></div>
+  </div>
+  <div class="empty" id="empty">
+    <div class="big">🍌</div>
+    <h2>Your images will appear here</h2>
+    <ol>
+      <li>Connect your Cloudflare worker (step 1) and pick a model</li>
+      <li>List the assets you need</li>
+      <li>Pick camera angles and a style</li>
+      <li>Hit <b>Generate</b>, then download everything as a ZIP</li>
+    </ol>
+  </div>
+  <div id="batches"></div>
+</section>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button class="x" id="lbClose" aria-label="Close">✕</button>
+  <button class="nav prev" id="lbPrev" aria-label="Previous">‹</button>
+  <button class="nav next" id="lbNext" aria-label="Next">›</button>
+  <div class="box">
+    <div class="imgwrap" id="lbImg"></div>
+    <div class="side">
+      <b id="lbTitle"></b>
+      <span class="hint" id="lbSub" style="margin:0"></span>
+      <label class="f" for="lbPrompt">Prompt (editable)</label>
+      <textarea id="lbPrompt"></textarea>
+      <div class="row">
+        <button class="btn primary" id="lbRegen" type="button">Regenerate with this prompt</button>
+        <button class="btn auto" id="lbDl" type="button">Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lb" id="pp" role="dialog" aria-modal="true" aria-label="Prompt preview">
+  <button class="x" id="ppClose" aria-label="Close">✕</button>
+  <div class="box" style="grid-template-columns:1fr">
+    <div class="side"><b>All prompts that will be sent</b><textarea id="ppText" readonly style="min-height:60vh"></textarea></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = (ms, sig) => new Promise((res, rej) => {
+  const t = setTimeout(res, ms);
+  if (sig) sig.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('Aborted','AbortError')); }, {once:true});
+});
+const uid = (() => { let i = 0; return () => 'j' + (++i); })();
+const slug = s => (s || 'asset').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_-]+/g,'-').slice(0,48) || 'asset';
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', isErr ? 6000 : 3000);
+}
+
+/* ============ config ============ */
+/* Models come live from OpenCode (see loadModels). kind 'svg' = chat model that draws SVG art, 'image' = real image model. */
+let MODELS = [];
+const OC = {ready:false, version:'', error:''};
+const CF = {ready:false, host:''};
+const CF_MODELS = [
+  {cfModel:'flux-schnell', fixedSquare:true, label:'FLUX.1 schnell · Cloudflare (best quality, square)', hint:'Best free option. Square images only; shape and resolution settings are ignored. Follows long prompts well.'},
+  {cfModel:'sdxl', label:'Stable Diffusion XL · Cloudflare', hint:'Any shape. The prompt is shortened because SDXL only reads about 75 words.'},
+  {cfModel:'sdxl-lightning', label:'SDXL Lightning · Cloudflare (fast drafts)', hint:'Fast and rougher. Any shape. Good for quick tests.'},
+  {cfModel:'dreamshaper', label:'DreamShaper 8 · Cloudflare (illustrative)', hint:'Stylized, illustrative look. Any shape.'}
+].map(m => ({...m, key:'cf/' + m.cfModel, providerID:'cloudflare', id:m.cfModel, kind:'cf'}));
+const SVG_HINT = 'Chat model. It draws each asset as vector art (SVG), and the page renders it to a PNG with true transparency. Best with Flat vector, Low-poly, Cartoon and Pixel styles.';
+const IMG_HINT = 'Real image model. OpenCode currently rejects it with Google sign-in alone ("API key not valid"). It needs a Gemini API key connected in OpenCode.';
+const ASPECTS = ['1:1','4:3','3:4','16:9','9:16','3:2','2:3','4:5','5:4','21:9'];
+const ico = {
+  iso:'<svg viewBox="0 0 32 32"><path d="M16 4l11 6v12l-11 6-11-6V10z"/><path d="M16 16v12M16 16L5 10M16 16l11-6"/></svg>',
+  top:'<svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="2"/><circle cx="16" cy="16" r="4"/></svg>',
+  side:'<svg viewBox="0 0 32 32"><path d="M4 25h24"/><path d="M8 25V14l8-8 8 8v11"/></svg>',
+  front:'<svg viewBox="0 0 32 32"><rect x="8" y="5" width="16" height="22" rx="2"/><path d="M16 5v22"/></svg>',
+  tq:'<svg viewBox="0 0 32 32"><path d="M5 12l11-5 11 5v10l-11 5-11-5z"/><path d="M5 12l11 5 11-5M16 17v10"/></svg>',
+  low:'<svg viewBox="0 0 32 32"><path d="M16 4l10 24H6z"/><path d="M11 18h10"/></svg>',
+  custom:'<svg viewBox="0 0 32 32"><path d="M16 8v16M8 16h16"/></svg>'
+};
+const PERSP = [
+  {id:'iso', label:'Isometric', hint:'30° game view, no distortion', text:'isometric view from about 30° above, orthographic projection with no perspective distortion'},
+  {id:'topdown', label:'Top-down', hint:'Straight overhead', text:'straight top-down view from directly overhead (90°), orthographic, no perspective distortion'},
+  {id:'side', label:'Side view', hint:'Profile, 2D platformer', text:'pure side profile view at eye level, orthographic, flat 2D side-scroller framing'},
+  {id:'front', label:'Front', hint:'Straight-on, symmetrical', text:'straight-on front view at eye level, orthographic, symmetrical framing'},
+  {id:'threeq', label:'3/4 view', hint:'Slightly above, natural', text:'three-quarter view from slightly above (about 35° elevation) and turned about 35° to the side, natural perspective'},
+  {id:'low', label:'Low angle', hint:'Heroic, looking up', text:'low-angle hero shot looking up at the subject, dramatic but controlled perspective'},
+  {id:'custom', label:'Custom', hint:'Describe your own', text:''}
+];
+const STYLES = [
+  {label:'Stylized 3D', text:'stylized 3D render, soft global illumination, clean smooth materials, slightly exaggerated proportions, polished mobile-game quality'},
+  {label:'Low-poly', text:'low-poly 3D look, flat-shaded faceted surfaces, small cohesive color palette, clean readable silhouette'},
+  {label:'Flat vector', text:'flat vector illustration, clean geometric shapes, bold solid colors, minimal shading, crisp edges'},
+  {label:'Pixel art', text:'pixel art, crisp hard pixels with no anti-aliasing or blur, limited 16-color palette, clear readable shapes'},
+  {label:'Hand-painted', text:'hand-painted texture style, soft visible brush strokes, warm saturated colors, fantasy game concept art'},
+  {label:'Cartoon / cel', text:'cel-shaded cartoon style, thick clean outlines, bright saturated colors, simple two-tone shading'},
+  {label:'Realistic', text:'photorealistic PBR-quality render, realistic materials and wear, neutral studio lighting'}
+];
+const EXAMPLE = `wooden barrel: iron-banded oak barrel
+iron sword: short sword with a leather-wrapped grip
+health potion: red liquid in a round glass flask with a cork
+treasure chest: closed wooden chest with brass corners
+campfire: stack of logs with a small flame and stones
+oak tree: single leafy oak tree`;
+
+/* ============ state ============ */
+const DEFAULTS = {model:'cf/flux-schnell', assets:'', persp:['iso'], customPersp:'', style:STYLES[2].text,
+  consistent:true, extra:'', aspect:'1:1', size:'1K', bg:'transparent', keycolor:'magenta', variants:'1', conc:'3', rpm:'4'};
+let S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem('bb.oc.settings') || '{}')); } catch(e){}
+S.refs = [];
+function save() {
+  try { const {refs, ...rest} = S; localStorage.setItem('bb.oc.settings', JSON.stringify(rest)); } catch(e){}
+}
+let jobs = [];        // all jobs across batches
+let batchCount = 0;
+let abortCtl = null;  // aborts the running queue
+let running = 0;
+
+/* ============ UI wiring: settings ============ */
+function curModel() { return MODELS.find(m => m.key === S.model) || null; }
+function modelId() { const m = curModel(); return m ? m.key : ''; }
+function isSvg() { const m = curModel(); return !!m && m.kind === 'svg'; }
+function modelReady(m) { return !!m && (m.kind === 'cf' ? CF.ready : OC.ready); }
+async function loadCf() {
+  try {
+    const st = await (await fetch('/local/cf')).json();
+    CF.ready = !!st.configured; CF.host = st.host || '';
+  } catch (e) { CF.ready = false; }
+  $('#cfStatus').innerHTML = CF.ready
+    ? `<span style="color:var(--ok)">✓ Cloudflare worker connected</span> · ${esc(CF.host)}`
+    : '<span style="color:var(--warn)">Cloudflare worker not set up yet.</span> Open "Cloudflare worker settings" below.';
+  $('#cfSetup').open = !CF.ready;
+}
+async function loadOpenCode() {
+  const ocModels = [];
+  try {
+    const st = await (await fetch('/local/status')).json();
+    if (!st.up) throw new Error('OpenCode is not running (optional: only needed for the SVG-art models).');
+    const get = async p => { const r = await fetch('/oc' + p); if (!r.ok) throw new Error('OpenCode returned HTTP ' + r.status); return (await r.json()).data || []; };
+    const [chat, img] = await Promise.all([get('/api/model'), get('/api/model?types=image')]);
+    const rank = id => /^gemini-4/.test(id) ? 0 : /^gemini-3/.test(id) ? 1 : 2;
+    chat.filter(m => m.providerID === 'google' && !/deep-research|robotics/.test(m.modelID))
+      .sort((a, b) => rank(a.modelID) - rank(b.modelID))
+      .forEach(m => ocModels.push({key:`${m.providerID}/${m.modelID}`, providerID:m.providerID, id:m.modelID, kind:'svg', label:`${m.name} · SVG art (OpenCode)`, hint:SVG_HINT}));
+    img.filter(m => m.providerID === 'google')
+      .forEach(m => ocModels.push({key:`${m.providerID}/${m.modelID}`, providerID:m.providerID, id:m.modelID, kind:'image', label:`${m.name} · image model (OpenCode)`, hint:IMG_HINT}));
+    OC.ready = ocModels.length > 0; OC.version = st.version || '';
+    if (!OC.ready) throw new Error('OpenCode has no Google models connected.');
+    $('#ocStatus').innerHTML = `<span style="color:var(--ok)">✓ OpenCode ${esc(OC.version)} connected</span> · SVG-art models available (free Gemini limits are small)`;
+  } catch (e) {
+    OC.ready = false;
+    $('#ocStatus').innerHTML = `<span style="color:var(--muted)">${esc(e.message)}</span>`;
+  }
+  return ocModels;
+}
+async function loadModels() {
+  const [, oc] = await Promise.all([loadCf(), loadOpenCode()]);
+  MODELS = [...CF_MODELS, ...oc];
+  if (!curModel() || (!modelReady(curModel()) && MODELS.some(modelReady))) S.model = (MODELS.find(modelReady) || MODELS[0]).key;
+  $('#model').innerHTML = MODELS.map(m => `<option value="${esc(m.key)}">${esc(m.label)}${modelReady(m) ? '' : ' (not connected)'}</option>`).join('');
+  $('#model').value = S.model;
+  syncModel(); refresh();
+}
+async function saveCf() {
+  const btn = $('#cfSave'); btn.disabled = true; btn.textContent = 'Testing…';
+  try {
+    const r = await (await fetch('/local/cf', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:$('#cfUrl').value, key:$('#cfKey').value})})).json();
+    if (!r.ok) { toast(r.error || 'Could not connect.', true); }
+    else {
+      $('#cfKey').value = ''; toast(r.cleared ? 'Cloudflare settings cleared.' : 'Connected to your Cloudflare worker.');
+      if (!r.cleared && !(curModel() || {}).key?.startsWith('cf/')) { S.model = 'cf/flux-schnell'; save(); }
+      await loadModels();
+    }
+  } catch (e) { toast('Can\'t reach the local helper. Is start.bat still running?', true); }
+  btn.disabled = false; btn.textContent = 'Save & test';
+}
+function initUI() {
+  $('#assets').value = S.assets;
+  $('#persp').innerHTML = PERSP.map(p => `<button type="button" class="pcard" data-id="${p.id}" aria-pressed="false">${ico[({threeq:'tq', topdown:'top'})[p.id] || p.id]}<b>${p.label}</b><span>${p.hint}</span></button>`).join('');
+  $('#stylePresets').innerHTML = STYLES.map((s,i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${s.label}</button>`).join('');
+  $('#style').value = S.style;
+  $('#consistent').checked = S.consistent;
+  $('#extra').value = S.extra;
+  $('#aspect').innerHTML = ASPECTS.map(a => `<option>${a}</option>`).join('');
+  $('#aspect').value = S.aspect;
+  $('#variants').value = S.variants;
+  $('#conc').value = S.conc;
+  $('#rpm').value = S.rpm;
+  $('#customPersp').value = S.customPersp;
+  syncModel(); syncPersp(); syncStyleChips(); syncBg(); renderRefs(); refresh();
+}
+function syncModel() {
+  const m = curModel();
+  $('#modelHint').textContent = m ? m.hint : '';
+  const kind = m ? m.kind : 'image';
+  const sizes = kind === 'svg' ? ['512','1K','2K'] : kind === 'cf' ? ['512','1K'] : ['1K','2K','4K'];
+  if (!sizes.includes(S.size)) S.size = '1K';
+  $('#size').innerHTML = sizes.map(z => `<option>${z}</option>`).join('');
+  $('#size').value = S.size;
+  const fixed = !!(m && m.fixedSquare);
+  $('#aspect').disabled = fixed; $('#size').disabled = fixed;
+  $('#aspect').value = fixed ? '1:1' : S.aspect;
+  $('#refBox').style.display = kind === 'image' ? '' : 'none';
+  $('#refNote').style.display = kind === 'image' ? 'none' : '';
+  syncBg();
+}
+function syncPersp() {
+  $$('#persp .pcard').forEach(b => b.setAttribute('aria-pressed', S.persp.includes(b.dataset.id)));
+  $('#customPersp').style.display = S.persp.includes('custom') ? '' : 'none';
+}
+function syncStyleChips() {
+  $$('#stylePresets .chip').forEach(b => b.setAttribute('aria-pressed', STYLES[b.dataset.i].text === S.style.trim()));
+}
+function syncBg() {
+  $$('#bg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.bg));
+  $$('#keycolor button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.keycolor));
+  $('#keyRow').style.display = S.bg === 'transparent' && !isSvg() ? '' : 'none';
+  $('#bgHint').textContent = {
+    transparent: isSvg() ? 'SVG art is truly transparent. No cut-out step is needed. The original .svg files are also saved in the ZIP.'
+      : 'The model can\'t output true transparency, so it draws on a flat color and the page cuts it out for you. The original is also saved in the ZIP.',
+    white: 'Plain white background, good for catalog-style shots.',
+    scene: 'The model adds a simple fitting environment around each subject.'
+  }[S.bg];
+}
+function renderRefs() {
+  $('#refs').innerHTML = S.refs.map((r,i) => `<div class="ref"><img src="${r.url}" alt="reference ${i+1}"><button type="button" data-i="${i}" aria-label="Remove reference">×</button></div>`).join('');
+}
+async function addRefs(files) {
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    if (S.refs.length >= 4) { toast('Up to 4 reference images.', true); break; }
+    try {
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(bmp,0,0,c.width,c.height);
+      const url = c.toDataURL('image/jpeg', .9);
+      S.refs.push({url, mime:'image/jpeg', b64:url.split(',')[1]});
+    } catch(e) { toast('Could not read ' + f.name, true); }
+  }
+  renderRefs(); refresh();
+}
+
+/* ============ prompt building ============ */
+function parseAssets(text) {
+  const out = [];
+  for (let raw of text.split('\n')) {
+    const l = raw.trim(); if (!l || l.startsWith('#')) continue;
+    const m = l.match(/^([^:|,]{1,40}?)\s*[:|]\s*(.+)$/);
+    out.push(m ? {name:m[1].trim(), desc:m[2].trim()} : {name:l.split(/\s+/).slice(0,4).join(' '), desc:l});
+  }
+  return out;
+}
+function selectedPersps() {
+  return PERSP.filter(p => S.persp.includes(p.id)).map(p => {
+    if (p.id !== 'custom') return p;
+    const t = S.customPersp.trim();
+    return t ? {...p, label:'Custom', text:t} : null;
+  }).filter(Boolean);
+}
+function bgText(cfg) {
+  if (cfg.bg === 'white') return 'Background: plain solid white, no floor, no cast shadow, no gradient.';
+  if (cfg.bg === 'scene') return 'Background: a simple, fitting environment that supports the subject without distracting from it.';
+  if (cfg.kind === 'svg') return 'Background: fully transparent. Draw only the subject itself: no background shape or rectangle, no floor, no ground shadow.';
+  const hex = cfg.keycolor === 'green' ? '#00FF00 (pure green)' : '#FF00FF (pure magenta)';
+  return `Background: one perfectly flat, uniform ${hex} chroma-key color filling the entire background edge to edge. No gradient, no floor, no ground shadow, no reflections, no vignette. That color must not appear anywhere on the subject itself.`;
+}
+function buildPrompt(a, p, cfg) {
+  const L = [];
+  L.push(`Create one standalone image of: ${a.desc}.`);
+  L.push(`Camera and perspective: ${p.text}.`);
+  if (cfg.style.trim()) L.push(`Art style: ${cfg.style.trim()}.`);
+  L.push(bgText(cfg));
+  L.push('Composition: a single subject, centered, fully inside the frame with a comfortable margin, nothing cropped. No text, no letters, no watermark, no border, no UI elements.');
+  if (cfg.consistent) L.push('Consistency: this image belongs to a larger asset set. Use soft key light from the top-left, a cohesive color palette, and the same level of detail and rendering technique as the rest of the set.');
+  if (cfg.nRefs) L.push('The attached reference image(s) define the art style, color palette and rendering technique. Match them closely, but do NOT copy their subject matter.');
+  if (cfg.extra.trim()) L.push(`Additional notes: ${cfg.extra.trim()}`);
+  return L.join('\n');
+}
+function snapshot() {
+  const m = curModel() || {};
+  const refs = m.kind === 'image' ? S.refs.slice() : [];
+  return {model:modelId(), providerID:m.providerID, modelRaw:m.id, kind:m.kind, aspect:m.fixedSquare ? '1:1' : S.aspect, size:S.size, bg:S.bg, keycolor:S.keycolor,
+    style:S.style, consistent:S.consistent, extra:S.extra, refs, nRefs:refs.length, conc:+S.conc};
+}
+function planJobs() {
+  const assets = parseAssets($('#assets').value), ps = selectedPersps(), n = +S.variants, cfg = snapshot(), out = [];
+  const used = new Map();
+  for (const a of assets) for (const p of ps) for (let v = 1; v <= n; v++) {
+    let base = `${slug(a.name)}__${p.id}` + (n > 1 ? `_v${v}` : '');
+    const c = (used.get(base) || 0) + 1; used.set(base, c); if (c > 1) base += `-${c}`;
+    out.push({id:uid(), asset:a, persp:p, v, cfg, prompt:buildPrompt(a, p, cfg), file:base + '.png', status:'queued', attempt:0});
+  }
+  return out;
+}
+
+/* ============ summary + validation ============ */
+function refresh() {
+  const na = parseAssets($('#assets').value).length, ps = selectedPersps().length, nv = +S.variants, total = na * ps * nv;
+  $('#parsed').innerHTML = na ? `<b>${na}</b> asset${na>1?'s':''} detected` : '';
+  $('#sum').innerHTML = total
+    ? `<b>${total}</b> image${total>1?'s':''} &nbsp;·&nbsp; ${na} asset${na>1?'s':''} × ${ps} angle${ps>1?'s':''}${nv>1?` × ${nv} variations`:''}`
+    : 'Nothing to generate yet';
+  let why = '';
+  if (!curModel()) why = 'Pick a model in step 1.';
+  else if (!modelReady(curModel())) why = curModel().kind === 'cf' ? 'Connect your Cloudflare worker in step 1.' : 'OpenCode isn\'t connected (see step 1).';
+  else if (!na) why = 'Add at least one asset in step 2.';
+  else if (!ps) why = S.persp.includes('custom') ? 'Describe your custom camera angle in step 3.' : 'Pick at least one camera angle in step 3.';
+  $('#why').textContent = why;
+  $('#go').disabled = !!why;
+  $('#go').textContent = total ? `Generate ${total} image${total>1?'s':''}` : 'Generate';
+  $('#keyState').textContent = modelReady(curModel()) ? '✓ connected' : '';
+  $('#keyState').style.color = 'var(--ok)';
+}
+
+/* ============ API (OpenCode via the local helper) ============ */
+class ApiError extends Error { constructor(msg, status, fatal, retry, wait) { super(msg); this.status = status; this.fatal = !!fatal; this.retry = !!retry; this.wait = wait || 0; } }
+
+/* Free-tier pacing: start at most `rpm` generation calls per minute, shared by all parallel workers. */
+let nextSlot = 0;
+async function pace(signal) {
+  const gap = 60000 / Math.max(1, +S.rpm || 4), now = Date.now(), at = Math.max(now, nextSlot);
+  nextSlot = at + gap;
+  if (at > now) await sleep(at - now, signal);
+}
+
+const NEEDS_PROJECT = 'Gemini through your Google login needs a Google Cloud project ID. Set provider.google.options.projectId in ~/.config/opencode/opencode.json (or the GOOGLE_CLOUD_PROJECT env var), restart OpenCode, then retry.';
+
+async function ocCall(path, payload, signal, timeoutMs = 240000) {
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort(); signal.addEventListener('abort', onAbort, {once:true});
+  const to = setTimeout(() => ctl.abort('timeout'), timeoutMs);
+  let res;
+  try {
+    res = await fetch('/oc' + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), signal:ctl.signal});
+  } catch (e) {
+    if (signal.aborted) throw e;
+    if (e.name === 'AbortError') throw new ApiError('Request timed out', 0, false, true);
+    throw new ApiError('Can\'t reach the local helper. Is start.bat still running?', 0, true);
+  } finally { clearTimeout(to); signal.removeEventListener('abort', onAbort); }
+  let data = null; try { data = await res.json(); } catch (e) {}
+  if (res.ok) return data;
+  const tag = data?._tag, msg = data?.message || data?.error || `HTTP ${res.status}`;
+  if (data?.error === 'opencode_down') throw new ApiError(msg, 502, true);
+  if (tag === 'ProviderRequestError') {
+    if (data.reason === 'authentication') throw new ApiError('Google rejected the request: ' + msg + ' (image models need a Gemini API key connected in OpenCode; try an SVG-art model instead).', res.status, true);
+    if (data.reason === 'content_filter') throw new ApiError('Blocked by the safety filter. Reword the description.', res.status, false);
+    const m = /retry in ([\d.]+)s/i.exec(msg);
+    const wait = data.retryAfterMs || (m ? Math.ceil(+m[1] * 1000) : 0);
+    if (data.reason === 'rate_limit' || /quota|rate.?limit/i.test(msg)) {
+      if (/per.?day|daily/i.test(msg)) throw new ApiError('Daily free quota used up. Try again tomorrow or add billing in Google AI Studio.', res.status, true);
+      nextSlot = Math.max(nextSlot, Date.now() + wait);   // make every worker wait out the penalty
+      throw new ApiError('Rate limited by the free tier; waiting' + (wait ? ` ${Math.round(wait / 1000)}s` : '') + '…', res.status, false, true, wait);
+    }
+    throw new ApiError(msg, res.status, false, ['overloaded', 'provider'].includes(data.reason));
+  }
+  if (tag === 'UnsupportedModelError' || tag === 'ModelNotFoundError' || tag === 'ProviderNotFoundError') throw new ApiError(msg, res.status, true);
+  if (tag === 'UnknownError') {
+    const d = data.detail || '';
+    if (/Google Cloud project/i.test(d)) throw new ApiError(NEEDS_PROJECT, 500, true);
+    throw new ApiError(d ? d.slice(0, 220) : `OpenCode error (${data.ref || res.status})`, 500, false, !d);
+  }
+  throw new ApiError(msg, res.status, false, [429, 500, 502, 503, 504].includes(res.status));
+}
+
+const sessions = new Map();   // model key -> Promise<sessionID>
+function ensureSession(m, signal) {
+  if (!sessions.has(m.key)) {
+    const p = ocCall('/api/session', {title:'Banana Batch', model:{providerID:m.providerID, id:m.id}}, signal, 30000).then(r => r.data.id);
+    p.catch(() => sessions.delete(m.key));
+    sessions.set(m.key, p);
+  }
+  return sessions.get(m.key);
+}
+
+/* ---- SVG route: chat model draws vector art, the page rasterizes it ---- */
+function viewBoxFor(aspect) {
+  const [aw, ah] = aspect.split(':').map(Number);
+  return aw >= ah ? [1000, Math.round(1000 * ah / aw)] : [Math.round(1000 * aw / ah), 1000];
+}
+function svgPrompt(job) {
+  const [vw, vh] = viewBoxFor(job.cfg.aspect);
+  return `You are an expert vector illustrator drawing a game/app asset.
+Reply with ONLY one complete standalone SVG document. No markdown code fences, no explanation before or after.
+Technical rules:
+- Root element: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}">
+- Use paths, basic shapes, linear/radial gradients and opacity. No <image>, no <text>, no <script>, no external references, no filters.
+- Make it polished: layered shapes, highlights and shading with gradients, consistent outlines, clear silhouette.
+- The subject must sit fully inside the viewBox with a comfortable margin.
+
+${job.prompt}`;
+}
+function extractSvg(text) {
+  const m = String(text).match(/<svg[\s\S]*<\/svg>/i);
+  if (!m) return null;
+  let s = m[0].replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+  if (!/xmlns\s*=/.test(s.slice(0, 400))) s = s.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return s;
+}
+async function rasterSvg(svg, aspect, size, bg) {
+  const [aw, ah] = aspect.split(':').map(Number);
+  const px = {'512':512, '1K':1024, '2K':2048}[size] || 1024, k = px / Math.sqrt(aw * ah);
+  const w = Math.round(aw * k), h = Math.round(ah * k);
+  const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('bad svg')); img.src = url; });
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    if (bg === 'white') { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
+    x.drawImage(img, 0, 0, w, h);
+    return await new Promise(res => c.toBlob(res, 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function callSvg(job, signal) {
+  const c = job.cfg, m = {key:c.model, providerID:c.providerID, id:c.modelRaw};
+  const sid = await ensureSession(m, signal);
+  await pace(signal);
+  let r;
+  try { r = await ocCall(`/api/session/${sid}/generate`, {prompt:svgPrompt(job)}, signal); }
+  catch (e) { if (e.status === 404) sessions.delete(m.key); throw e; }
+  const svg = extractSvg(r?.data?.text || '');
+  if (!svg) throw new ApiError('The model didn\'t return an SVG. Retrying…', 200, false, true);
+  let png;
+  try { png = await rasterSvg(svg, c.aspect, c.size, c.bg); }
+  catch (e) { throw new ApiError('The model returned a broken SVG. Retrying…', 200, false, true); }
+  return {bytes:new Uint8Array(await png.arrayBuffer()), mime:'image/png', svg};
+}
+
+/* ---- Image-model route ---- */
+async function callImage(job, signal) {
+  const c = job.cfg;
+  const body = {model:{providerID:c.providerID, id:c.modelRaw}, prompt:job.prompt, n:1, aspect:c.aspect, resolution:c.size};
+  if (c.refs.length) body.images = c.refs.map(r => ({data:r.b64, mime:r.mime}));
+  await pace(signal);
+  const r = await ocCall('/api/experimental/generate/image', body, signal);
+  const img = r?.data?.images?.[0];
+  if (!img) throw new ApiError('No image returned.', 200, false, true);
+  return {bytes:b64ToBytes(img.data), mime:img.mime || 'image/png'};
+}
+/* ---- Cloudflare worker route (FLUX / SDXL text-to-image) ---- */
+const CF_NEGATIVE = 'text, letters, watermark, signature, border, frame, cropped, cut off, blurry, low quality, multiple objects, floor, ground shadow';
+function cfCompactPrompt(job) {   // SDXL-family models only read ~75 tokens, so put the essentials first
+  const c = job.cfg;
+  const bg = c.bg === 'white' ? 'plain solid white background' : c.bg === 'scene' ? 'simple fitting environment background'
+    : `solid flat ${c.keycolor === 'green' ? '#00FF00 pure green' : '#FF00FF pure magenta'} background, no gradient`;
+  return [job.asset.desc, job.persp.text.split(',')[0], c.style.trim(), 'single centered subject, fully in frame', bg, c.extra.trim()].filter(Boolean).join(', ');
+}
+async function callCf(job, signal) {
+  const c = job.cfg, flux = c.modelRaw === 'flux-schnell';
+  const body = {model:c.modelRaw, prompt:(flux || job.edited) ? job.prompt : cfCompactPrompt(job)};
+  if (flux) body.steps = 4;
+  else {
+    const [aw, ah] = c.aspect.split(':').map(Number), px = {'512':512, '1K':1024}[c.size] || 1024, k = px / Math.sqrt(aw * ah);
+    const dim = v => Math.min(2048, Math.max(256, Math.round(v * k / 8) * 8));
+    body.width = dim(aw); body.height = dim(ah); body.negative_prompt = CF_NEGATIVE;
+    body.steps = c.modelRaw === 'sdxl' ? 20 : c.modelRaw === 'sdxl-lightning' ? 6 : 8;
+  }
+  const ctl = new AbortController();
+  const onAbort = () => ctl.abort(); signal.addEventListener('abort', onAbort, {once:true});
+  const to = setTimeout(() => ctl.abort('timeout'), 150000);
+  let res;
+  try {
+    res = await fetch('/cf/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctl.signal});
+  } catch (e) {
+    if (signal.aborted) throw e;
+    if (e.name === 'AbortError') throw new ApiError('Request timed out', 0, false, true);
+    throw new ApiError('Can\'t reach the local helper. Is start.bat still running?', 0, true);
+  } finally { clearTimeout(to); signal.removeEventListener('abort', onAbort); }
+  const ct = res.headers.get('Content-Type') || '';
+  if (res.ok && ct.startsWith('image/')) return {bytes:new Uint8Array(await res.arrayBuffer()), mime:ct.split(';')[0]};
+  let d = null; try { d = await res.json(); } catch (e) {}
+  const why = d?.details || d?.error || `HTTP ${res.status}`;
+  if (res.status === 503 && d?.error === 'cf_not_configured') throw new ApiError('Cloudflare worker isn\'t set up. Add it in step 1.', 503, true);
+  if (res.status === 401) throw new ApiError('Your worker rejected the API key. Re-enter it in step 1.', 401, true);
+  if (d?.error === 'daily_quota' || res.status === 429) throw new ApiError('Cloudflare\'s free daily allowance (10,000 Neurons) is used up. It resets at 00:00 UTC.', 429, true);
+  if (d?.error === 'unreachable') throw new ApiError('Can\'t reach your worker: ' + why, 502, false, true);
+  throw new ApiError(String(why).slice(0, 200), res.status, false, res.status >= 500);
+}
+function callModel(job, signal) { return job.cfg.kind === 'svg' ? callSvg(job, signal) : job.cfg.kind === 'cf' ? callCf(job, signal) : callImage(job, signal); }
+function b64ToBytes(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+/* ============ chroma-key background removal ============ */
+async function removeKey(blob, keyName) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(bmp, 0, 0);
+  const im = x.getImageData(0, 0, c.width, c.height), d = im.data, LO = 60, HI = 235;
+  const mag = keyName !== 'green';
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i+1], b = d[i+2];
+    const m = mag ? Math.min(r, b) - g : g - Math.max(r, b);
+    if (m <= LO) continue;                                   // clearly subject
+    let a = 1 - (m - LO) / (HI - LO); if (a < 0) a = 0;
+    if (a < 0.03) { d[i+3] = 0; continue; }                  // clearly background
+    // un-mix the key color from semi-transparent edge pixels
+    const k = 1 - a;
+    if (mag) { d[i] = clamp((r - k*255) / a); d[i+1] = clamp(g / a); d[i+2] = clamp((b - k*255) / a); }
+    else     { d[i] = clamp(r / a); d[i+1] = clamp((g - k*255) / a); d[i+2] = clamp(b / a); }
+    d[i+3] = Math.round(a * 255);
+  }
+  x.putImageData(im, 0, 0);
+  return await new Promise(res => c.toBlob(res, 'image/png'));
+}
+const clamp = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
+
+/* ============ queue ============ */
+async function runJob(job, signal) {
+  job.error = null; job.status = 'running'; job.attempt = 0; paint(job); stats();
+  const MAX = 6;
+  for (;;) {
+    try {
+      const {bytes, mime, svg} = await callModel(job, signal);
+      let raw = new Blob([bytes], {type:mime}), out = raw;
+      job.svg = svg || null;
+      if (job.cfg.bg === 'transparent' && job.cfg.kind !== 'svg') {
+        try { out = await removeKey(raw, job.cfg.keycolor); } catch(e) { out = raw; }
+        job.rawBlob = raw;
+      } else job.rawBlob = null;
+      if (job.url) URL.revokeObjectURL(job.url);
+      job.blob = out; job.url = URL.createObjectURL(out); job.status = 'done';
+      break;
+    } catch (e) {
+      if (signal.aborted || e.name === 'AbortError') { job.status = 'canceled'; break; }
+      if (e instanceof ApiError && e.retry && job.attempt < MAX) {
+        job.attempt++; job.why = e.message; paint(job);
+        try { await sleep((e.wait ? e.wait + 1000 : Math.min(30000, 1500 * 2 ** (job.attempt - 1))) + Math.random() * 600, signal); } catch { job.status = 'canceled'; break; }
+        continue;
+      }
+      job.status = 'error'; job.error = e.message || String(e);
+      if (e.fatal && abortCtl) { toast(job.error, true); abortCtl.abort(); }
+      break;
+    }
+  }
+  paint(job); stats();
+}
+async function runQueue(list) {
+  if (!list.length) return;
+  if (!abortCtl || abortCtl.signal.aborted) abortCtl = new AbortController();
+  const signal = abortCtl.signal;
+  list.forEach(j => { if (j.status !== 'running') { j.status = 'queued'; paint(j); } });
+  const q = list.slice(); const conc = Math.min(+S.conc || 3, q.length);
+  running++; stats();
+  const worker = async () => { while (q.length && !signal.aborted) await runJob(q.shift(), signal); };
+  await Promise.all(Array.from({length: conc}, worker));
+  q.forEach(j => { if (j.status === 'queued') { j.status = 'canceled'; paint(j); } });
+  running--; if (!running) abortCtl = null;
+  stats();
+  const ok = list.filter(j => j.status === 'done').length, bad = list.filter(j => j.status === 'error').length;
+  if (!running && !signal.aborted) toast(`Done: ${ok} generated${bad ? `, ${bad} failed (use "Retry failed")` : ''}.`, !!bad);
+}
+
+/* ============ results rendering ============ */
+function newBatch(list) {
+  batchCount++;
+  const sec = document.createElement('div'); sec.className = 'batch';
+  const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  sec.innerHTML = `<h3>Batch ${batchCount} · ${t} · ${list.length} image${list.length>1?'s':''}</h3><div class="cards"></div>`;
+  const grid = sec.querySelector('.cards');
+  for (const j of list) {
+    j.batch = batchCount;
+    const el = document.createElement('div'); el.className = 'card'; el.dataset.id = j.id;
+    el.innerHTML = `<div class="fig"></div><div class="meta"><b></b><span></span></div>
+      <div class="acts"><button class="btn sm" data-a="dl">Download</button><button class="btn sm" data-a="redo">Redo</button><button class="btn sm" data-a="prompt">Prompt</button></div>`;
+    el.querySelector('b').textContent = j.asset.name;
+    el.querySelector('span').textContent = j.persp.label + (+S.variants > 1 ? ` · v${j.v}` : '');
+    el.querySelector('.fig').style.aspectRatio = j.cfg.aspect.replace(':', ' / ');
+    j.el = el; grid.appendChild(el);
+    paint(j);
+  }
+  $('#batches').prepend(sec);
+  $('#empty').style.display = 'none'; $('#toolbar').classList.add('show');
+  $('#results').scrollTop = 0;
+}
+function paint(j) {
+  const el = j.el; if (!el) return;
+  const fig = el.querySelector('.fig');
+  fig.className = 'fig' + (j.cfg.bg === 'transparent' ? ' checker' : '') + (j.status === 'running' ? ' running' : '') + (j.status === 'error' ? ' err' : '');
+  const acts = el.querySelectorAll('.acts .btn');
+  if (j.status === 'done') {
+    fig.innerHTML = `<img alt="${esc(j.asset.name)}, ${esc(j.persp.label)}" src="${j.url}">`;
+    fig.querySelector('img').onclick = () => openLb(j);
+    acts[0].disabled = false;
+  } else {
+    acts[0].disabled = true;
+    const m = {queued:'Waiting in queue…', running: j.attempt ? `Retrying (${j.attempt}/6): ${(j.why || '').slice(0, 140)}` : 'Generating…', canceled:'Stopped', error:j.error || 'Failed'}[j.status];
+    fig.innerHTML = `<div class="msg">${esc(m)}</div>`;
+  }
+  acts[1].textContent = j.status === 'error' || j.status === 'canceled' ? 'Retry' : 'Redo';
+  acts[1].disabled = j.status === 'running' || j.status === 'queued';
+}
+function stats() {
+  const n = jobs.length, c = s => jobs.filter(j => j.status === s).length;
+  const done = c('done'), err = c('error'), run = c('running'), q = c('queued');
+  const fin = done + err + c('canceled');
+  $('#pbar').style.width = (n ? fin / n * 100 : 0) + '%';
+  let t = `<b>${done}</b> of ${n} done`;
+  if (run || q) t += ` · ${run} generating${q ? `, ${q} queued` : ''}`;
+  if (err) t += ` · <span style="color:var(--err)">${err} failed</span>`;
+  $('#stat').innerHTML = t;
+  $('#cancel').style.display = run || q ? '' : 'none';
+  $('#retryFailed').style.display = jobs.some(j => j.status === 'error' || j.status === 'canceled') && !(run || q) ? '' : 'none';
+  $('#zip').disabled = !done;
+  $('#clear').disabled = !!(run || q);
+}
+
+/* ============ downloads ============ */
+function dl(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true);
+    parts.push(lh.buffer, nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, nm);
+    off += 30 + nm.length + sz;
+  }
+  const cdSize = central.reduce((a, p) => a + (p.byteLength ?? p.length), 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end.buffer], {type:'application/zip'});
+}
+async function downloadZip() {
+  const done = jobs.filter(j => j.status === 'done'); if (!done.length) return;
+  const files = [], manifest = [], names = new Set();
+  const uniq = (dir, n) => { let x = dir + n, i = 2; while (names.has(x)) x = dir + n.replace(/\.png$/, `-b${i++}.png`); names.add(x); return x; };
+  for (const j of done) {
+    const name = uniq('', j.file);
+    files.push({name, data:new Uint8Array(await j.blob.arrayBuffer())});
+    if (j.rawBlob) files.push({name:uniq('raw/', j.file.replace(/\.png$/, '_raw.png')), data:new Uint8Array(await j.rawBlob.arrayBuffer())});
+    if (j.svg) files.push({name:uniq('svg/', j.file.replace(/\.png$/, '.svg')), data:new TextEncoder().encode(j.svg)});
+    manifest.push({file:name, asset:j.asset.name, description:j.asset.desc, perspective:j.persp.label, model:j.cfg.model, aspect:j.cfg.aspect, size:j.cfg.size, background:j.cfg.bg, prompt:j.prompt});
+  }
+  files.push({name:'manifest.json', data:new TextEncoder().encode(JSON.stringify(manifest, null, 2))});
+  dl(makeZip(files), `banana-batch-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.zip`);
+  toast(`ZIP with ${done.length} image${done.length>1?'s':''} downloaded.`);
+}
+
+/* ============ lightbox ============ */
+let lbJob = null;
+function openLb(j) {
+  lbJob = j; const c = j.cfg;
+  $('#lbImg').innerHTML = `<img src="${j.url}" alt="">`;
+  $('#lbImg').className = 'imgwrap' + (c.bg === 'transparent' ? ' fig checker' : '');
+  $('#lbTitle').textContent = j.asset.name;
+  $('#lbSub').textContent = `${j.persp.label} · ${c.aspect} · ${c.size} · ${c.model}`;
+  $('#lbPrompt').value = j.prompt;
+  $('#lb').classList.add('show');
+}
+function closeLb() { $('#lb').classList.remove('show'); lbJob = null; }
+function stepLb(d) {
+  const list = jobs.filter(j => j.status === 'done'); const i = list.indexOf(lbJob);
+  if (i < 0 || !list.length) return; openLb(list[(i + d + list.length) % list.length]);
+}
+
+/* ============ events ============ */
+function bind() {
+  $('#model').onchange = e => { S.model = e.target.value; syncModel(); save(); refresh(); };
+  $('#assets').oninput = e => { S.assets = e.target.value; save(); refresh(); };
+  $('#example').onclick = () => { $('#assets').value = EXAMPLE; S.assets = EXAMPLE; save(); refresh(); };
+  $('#clearAssets').onclick = () => { $('#assets').value = ''; S.assets = ''; save(); refresh(); $('#assets').focus(); };
+  $('#persp').onclick = e => {
+    const b = e.target.closest('.pcard'); if (!b) return;
+    const id = b.dataset.id, i = S.persp.indexOf(id);
+    if (i >= 0) S.persp.splice(i, 1); else S.persp.push(id);
+    syncPersp(); save(); refresh();
+    if (id === 'custom' && S.persp.includes('custom')) $('#customPersp').focus();
+  };
+  $('#customPersp').oninput = e => { S.customPersp = e.target.value; save(); refresh(); };
+  $('#stylePresets').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; S.style = STYLES[b.dataset.i].text; $('#style').value = S.style; syncStyleChips(); save(); };
+  $('#style').oninput = e => { S.style = e.target.value; syncStyleChips(); save(); };
+  $('#consistent').onchange = e => { S.consistent = e.target.checked; save(); };
+  $('#extra').oninput = e => { S.extra = e.target.value; save(); };
+  $('#aspect').onchange = e => { S.aspect = e.target.value; save(); };
+  $('#size').onchange = e => { S.size = e.target.value; save(); };
+  $('#variants').onchange = e => { S.variants = e.target.value; save(); refresh(); };
+  $('#conc').onchange = e => { S.conc = e.target.value; save(); };
+  $('#rpm').onchange = e => { S.rpm = e.target.value; save(); };
+  $('#bg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.bg = b.dataset.v; syncBg(); save(); };
+  $('#keycolor').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.keycolor = b.dataset.v; syncBg(); save(); };
+  const drop = $('#drop'), file = $('#file');
+  drop.onclick = () => file.click();
+  file.onchange = () => { addRefs([...file.files]); file.value = ''; };
+  ['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addRefs([...e.dataTransfer.files]));
+  $('#refs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.refs.splice(+b.dataset.i, 1); renderRefs(); refresh(); };
+
+  $('#go').onclick = generate;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('#go').disabled) { e.preventDefault(); generate(); }
+    if (e.key === 'Escape') { closeLb(); $('#pp').classList.remove('show'); }
+    if ($('#lb').classList.contains('show') && !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) {
+      if (e.key === 'ArrowLeft') stepLb(-1); if (e.key === 'ArrowRight') stepLb(1);
+    }
+  });
+  $('#previewPrompts').onclick = () => {
+    const list = planJobs();
+    $('#ppText').value = list.length ? list.map((j, i) => `#${i+1}  ${j.file}\n${j.prompt}`).join('\n\n———\n\n') : 'Add assets and pick an angle to preview prompts.';
+    $('#pp').classList.add('show');
+  };
+  $('#ppClose').onclick = () => $('#pp').classList.remove('show');
+  $('#cancel').onclick = () => { abortCtl && abortCtl.abort(); };
+  $('#retryFailed').onclick = () => runQueue(jobs.filter(j => j.status === 'error' || j.status === 'canceled'));
+  $('#zip').onclick = downloadZip;
+  $('#clear').onclick = () => {
+    if (jobs.some(j => j.status === 'done') && !confirm('Remove all results from this page? Download the ZIP first if you want to keep them.')) return;
+    jobs.forEach(j => j.url && URL.revokeObjectURL(j.url)); jobs = []; $('#batches').innerHTML = '';
+    $('#toolbar').classList.remove('show'); $('#empty').style.display = '';
+  };
+  $('#batches').onclick = e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const j = jobs.find(x => x.id === b.closest('.card').dataset.id); if (!j) return;
+    if (b.dataset.a === 'dl' && j.blob) dl(j.blob, j.file);
+    if (b.dataset.a === 'redo') runQueue([j]);
+    if (b.dataset.a === 'prompt') { if (j.status === 'done') openLb(j); else { lbJob = j; openPromptOnly(j); } }
+  };
+  $('#lbClose').onclick = closeLb; $('#lbPrev').onclick = () => stepLb(-1); $('#lbNext').onclick = () => stepLb(1);
+  $('#lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLb(); });
+  $('#lbDl').onclick = () => lbJob && lbJob.blob && dl(lbJob.blob, lbJob.file);
+  $('#lbRegen').onclick = () => { if (!lbJob) return; const j = lbJob; if (j.prompt !== $('#lbPrompt').value) j.edited = true; j.prompt = $('#lbPrompt').value; closeLb(); runQueue([j]); };
+  $('#cfSave').onclick = saveCf;
+}
+function openPromptOnly(j) {
+  $('#lbImg').innerHTML = `<div class="msg" style="color:#fff;padding:30px">${esc(j.status === 'error' ? (j.error || 'Failed') : 'No image yet')}</div>`;
+  $('#lbImg').className = 'imgwrap';
+  $('#lbTitle').textContent = j.asset.name; $('#lbSub').textContent = `${j.persp.label} · ${j.cfg.model}`;
+  $('#lbPrompt').value = j.prompt; $('#lb').classList.add('show');
+}
+
+function generate() {
+  if ($('#go').disabled) return;
+  const list = planJobs(); if (!list.length) return;
+  const cost = list.length;
+  if (cost > 60 && !confirm(`This will make ${cost} API calls. Continue?`)) return;
+  jobs.push(...list); newBatch(list); stats();
+  runQueue(list);
+}
+
+initUI(); bind(); loadModels();
+window.__bb = {S, get jobs(){return jobs}, buildPrompt, parseAssets, removeKey, makeZip}; // for testing
+</script>
+</body>
+</html>

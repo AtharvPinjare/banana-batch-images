@@ -1,0 +1,8 @@
+{
+  // Used when Cloudflare deploys this repo (Workers Builds / `npx wrangler deploy`).
+  // The API_KEY secret is NOT stored here. Add it in the dashboard: Settings > Variables and Secrets.
+  "name": "banana-batch-images",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-11-01",
+  "ai": { "binding": "AI" }
+}

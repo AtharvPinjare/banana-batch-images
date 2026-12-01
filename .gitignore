@@ -1,0 +1,6 @@
+# Local secrets and machine-specific files: never commit these
+cloudflare.json
+.dev.vars
+.wrangler/
+node_modules/
+__pycache__/
