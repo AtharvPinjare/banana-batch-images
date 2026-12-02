@@ -18,6 +18,6 @@ This repo already contains `wrangler.jsonc` (worker name, entry file and the `AI
 ## Limits to know
 
 - The free allowance is **10,000 Neurons per day** for Workers AI (not 100,000 calls, as the original repo's README says). It resets at 00:00 UTC.
-- FLUX.1 schnell costs very roughly 40 to 60 Neurons per image, so expect on the order of 100+ images a day. Check your real usage in the Cloudflare dashboard under Workers AI.
-- FLUX.1 schnell on Cloudflare only makes square images. Pick an SDXL model for other shapes.
+- Models in the worker: **FLUX.2 klein 4B** (best free quality, any shape, roughly 90 images/day at 1K), **FLUX.2 klein 9B** (premium, roughly 7/day), and **FLUX.1 schnell** (fast, square only, roughly 170/day). These are estimates from Cloudflare's price list; check your real usage in the dashboard under Workers AI.
+- SDXL, SDXL Lightning and DreamShaper were retired by Cloudflare on 2026-11-20, so the original repo's worker no longer works with them.
 - These models cannot make true transparency. The page asks for a flat magenta or green background and cuts it out, same as before.
